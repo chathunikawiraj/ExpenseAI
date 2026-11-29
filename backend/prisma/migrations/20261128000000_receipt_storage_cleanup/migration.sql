@@ -1,3 +1,15 @@
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM "Receipt"
+        WHERE "fileUrl" ~* '^https?://'
+    ) THEN
+        RAISE EXCEPTION
+            'Existing Receipt.fileUrl values contain remote URLs; migrate their storage references before applying this migration';
+    END IF;
+END $$;
+
 CREATE TYPE "ReceiptStorageProvider" AS ENUM ('LOCAL', 'CLOUDINARY');
 
 ALTER TABLE "Receipt"

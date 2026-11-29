@@ -46,6 +46,20 @@ test('receipt parser supports month-first dates and decimal-comma totals', () =>
   assert.equal(parsed.amount, 1234.56);
 });
 
+test('receipt parser prefers transaction dates and rejects multiple unlabelled dates', () => {
+  const parsed = parseReceiptText(
+    'North Market\nExpiry Date: 2028-03-01\nTransaction Date: 2028-02-29',
+    []
+  );
+  const ambiguous = parseReceiptText(
+    'North Market\n2028-02-28\n2028-02-29',
+    []
+  );
+
+  assert.equal(parsed.date, '2028-02-29');
+  assert.equal(ambiguous.date, null);
+});
+
 test('receipt parser leaves ambiguous dates and unlabelled totals unset', () => {
   const parsed = parseReceiptText(
     'Corner Shop\nDate: 01/02/2028\nItem 9.99\nTotal: 12.50\nTotal: 15.00',

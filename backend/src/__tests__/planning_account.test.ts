@@ -161,6 +161,15 @@ test('budgets goals notifications insights password and account operations work 
     const otherCategory = await prisma.category.create({
       data: { name: `Other category ${suffix}`, userId: otherUser.id },
     });
+    await prisma.expense.create({
+      data: {
+        userId: otherUser.id,
+        categoryId: otherCategory.id,
+        title: 'Private other-user expense',
+        amount: '99999.99',
+        date: new Date('2026-10-15T00:00:00.000Z'),
+      },
+    });
     const alternateCategory = await prisma.category.create({
       data: { name: `Alternate category ${suffix}`, userId: user.id },
     });
@@ -367,9 +376,39 @@ test('budgets goals notifications insights password and account operations work 
       body: JSON.stringify({ period: '2026-11' }),
     });
     assert.equal(insightResponse.status, 201);
-    const generated = await insightResponse.json() as { insight: { text: string }; disclaimer: string };
+    const generated = await insightResponse.json() as {
+      insight: { text: string; source: string };
+      disclaimer: string;
+    };
     assert.ok(generated.insight.text.length > 20);
-    assert.ok(generated.disclaimer.length > 20);
+    assert.match(generated.insight.text, /expenses were LKR 60\.00/);
+    assert.doesNotMatch(generated.insight.text, /99999\.99/);
+    assert.equal(generated.insight.source, 'RULE');
+    assert.equal(
+      generated.disclaimer,
+      'These insights are for informational purposes only and do not constitute professional financial advice.',
+    );
+
+    const cachedInsight = await fetch(`${base}/insights/generate`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ period: '2026-11' }),
+    });
+    assert.equal(cachedInsight.status, 200);
+    const ownInsights = await fetch(`${base}/insights`, { headers });
+    assert.equal(ownInsights.status, 200);
+    const ownInsightList = await ownInsights.json() as Array<{ userId: string }>;
+    assert.equal(ownInsightList.length, 1);
+    assert.equal(ownInsightList[0].userId, user.id);
+
+    const otherInsights = await fetch(`${base}/insights`, { headers: otherHeaders });
+    assert.deepEqual(await otherInsights.json(), []);
+    const otherGeneration = await fetch(`${base}/insights/generate`, {
+      method: 'POST',
+      headers: { ...otherHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ period: '2026-11' }),
+    });
+    assert.equal(otherGeneration.status, 422);
 
     const wrongPassword = await fetch(`${base}/auth/password`, {
       method: 'PUT',

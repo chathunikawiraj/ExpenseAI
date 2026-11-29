@@ -149,7 +149,72 @@ export interface InsightItem {
   period: string;
   text: string;
   source: InsightSource;
+  details?: {
+    observations: string[];
+    positiveTrends: string[];
+    increasedCategories: string[];
+    budgetObservations: string[];
+    suggestions: string[];
+  };
   createdAt: string;
+  disclaimer?: string;
+}
+
+export interface MonthlyReportComparisonValue {
+  amount: number;
+  percentage: number | null;
+}
+
+export interface MonthlyReport {
+  month: string;
+  summary: {
+    totalIncome: number;
+    totalExpenses: number;
+    netBalance: number;
+    incomeCount: number;
+    expenseCount: number;
+    transactionCount: number;
+    hasTransactions: boolean;
+  };
+  categoryBreakdown: Array<{
+    categoryId: string;
+    categoryName: string;
+    amount: number;
+    percentage: number;
+  }>;
+  budgetPerformance: Array<{
+    budgetId: string;
+    categoryId: string | null;
+    categoryName: string | null;
+    budgetAmount: number;
+    actualSpending: number;
+    remainingAmount: number;
+    percentageUsed: number;
+  }>;
+  savingsProgress: Array<{
+    goalId: string;
+    name: string;
+    targetAmount: number;
+    savedAmount: number;
+    remainingAmount: number;
+    percentage: number;
+    isCompleted: boolean;
+    contributedThisMonth: number;
+  }>;
+  comparison: {
+    previousMonth: {
+      month: string;
+      totalIncome: number;
+      totalExpenses: number;
+      netBalance: number;
+      incomeCount: number;
+      expenseCount: number;
+      hasTransactions: boolean;
+    };
+    incomeChange: MonthlyReportComparisonValue;
+    expenseChange: MonthlyReportComparisonValue;
+    netBalanceChange: MonthlyReportComparisonValue;
+  };
 }
 
 export interface DashboardMetrics {
@@ -189,4 +254,43 @@ export interface CategoryBreakdown {
 export interface AnalyticsTrends {
   monthly: Array<{ month: string; income: number; expense: number }>;
   daily: Array<{ date: string; expense: number }>;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  newRegistrations: number;
+  activeUsers: number;
+  reportingPeriod: { from: string; to: string };
+  activityPeriodDays: number;
+  totalReceiptUploads: number;
+  ocrSuccessRate: number;
+}
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: 'USER' | 'ADMIN';
+  status: 'ACTIVE' | 'SUSPENDED';
+  createdAt: string;
+}
+
+export interface AdminUserList {
+  data: AdminUser[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  isDefault: true;
+  deactivatedAt: string | null;
+  createdAt: string;
+  color?: string;
+  icon?: string;
 }

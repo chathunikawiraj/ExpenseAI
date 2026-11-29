@@ -120,6 +120,12 @@ export async function apiRequest<T = any>(
         if (!retryRes.ok) {
           throw await apiErrorFromResponse(retryRes);
         }
+        if (retryRes.headers.get('content-type')?.includes('text/csv')) {
+          return retryRes.blob() as T;
+        }
+        if (retryRes.headers.get('content-type')?.startsWith('image/')) {
+          return retryRes.blob() as T;
+        }
         return retryRes.json();
       } else {
         setAccessToken(null);

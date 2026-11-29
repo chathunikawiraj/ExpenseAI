@@ -4,8 +4,10 @@ import app from "./app";
 import prisma from "./config/database";
 import { env } from "./config/env";
 import { runReceiptCleanupCycle } from "./services/receipt-cleanup.service";
+import { runMonthlyInsightGenerationCycle } from "./services/insight-scheduler.service";
 
 const RECEIPT_CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
+const INSIGHT_GENERATION_INTERVAL_MS = 15 * 60 * 1000;
 
 async function startServer() {
   try {
@@ -35,9 +37,28 @@ async function startServer() {
     cleanupTimer.unref();
     void cleanupReceipts();
 
+    let insightGenerationRunning = false;
+    const generateMonthlyInsights = async () => {
+      if (insightGenerationRunning) return;
+      insightGenerationRunning = true;
+      try {
+        await runMonthlyInsightGenerationCycle();
+      } catch {
+        console.error('[ExpenseAI insights] Scheduled insight cycle failed.');
+      } finally {
+        insightGenerationRunning = false;
+      }
+    };
+    const insightTimer = setInterval(() => {
+      void generateMonthlyInsights();
+    }, INSIGHT_GENERATION_INTERVAL_MS);
+    insightTimer.unref();
+    void generateMonthlyInsights();
+
     const shutdown = (signal: string) => {
       console.log(`[ExpenseAI API] Received ${signal}; closing server`);
       clearInterval(cleanupTimer);
+      clearInterval(insightTimer);
       server.close((error) => {
         if (error) console.error('[ExpenseAI API] Failed to close HTTP server:', error);
         void prisma.$disconnect().catch((disconnectError: unknown) => {
