@@ -1,5 +1,5 @@
 import { apiRequest, setAccessToken } from './api';
-import { User, Expense, Income, Category, Budget, SavingsGoal, SavingsContributionHistory, InsightItem, NotificationItem, UnifiedTransaction, DashboardSummary, CategoryBreakdown, AnalyticsTrends, Receipt } from '../types';
+import { User, Expense, Income, Category, Budget, SavingsGoal, SavingsContributionHistory, InsightItem, NotificationItem, UnifiedTransaction, DashboardSummary, CategoryBreakdown, AnalyticsTrends, Receipt, MonthlyReport } from '../types';
 
 interface PageMeta {
   total: number;
@@ -407,31 +407,44 @@ export const analyticsApi = {
     return apiRequest(`/analytics/category-breakdown${query ? `?${query}` : ''}`);
   },
 
-  async getMonthlyReport(month: string) {
-    return apiRequest(`/reports/${month}`);
+  async getMonthlyReport(month: string): Promise<MonthlyReport> {
+    return apiRequest<MonthlyReport>(`/reports/${encodeURIComponent(month)}`);
   },
 
   async exportCsv(startDate?: string, endDate?: string): Promise<Blob> {
     const params = new URLSearchParams();
-    if (startDate) params.set('startDate', startDate);
-    if (endDate) params.set('endDate', endDate);
+    if (startDate) params.set('from', startDate);
+    if (endDate) params.set('to', endDate);
     const q = params.toString() ? `?${params.toString()}` : '';
     return apiRequest(`/export/csv${q}`);
   },
 };
 
 export const adminApi = {
-  async getStats() {
-    return apiRequest('/admin/stats');
+  async getStats(params: { from?: string; to?: string } = {}): Promise<import('../types').AdminStats> {
+    const searchParams = new URLSearchParams();
+    if (params.from) searchParams.set('from', params.from);
+    if (params.to) searchParams.set('to', params.to);
+    const query = searchParams.toString();
+    return apiRequest<import('../types').AdminStats>(`/admin/stats${query ? `?${query}` : ''}`);
   },
 
-  async getUsers(search?: string) {
-    const q = search ? `?search=${encodeURIComponent(search)}` : '';
-    return apiRequest(`/admin/users${q}`);
+  async getUsers(params: {
+    search?: string;
+    status?: 'ACTIVE' | 'SUSPENDED';
+    page?: number;
+    limit?: number;
+  } = {}): Promise<import('../types').AdminUserList> {
+    const searchParams = new URLSearchParams();
+    if (params.search) searchParams.set('search', params.search);
+    if (params.status) searchParams.set('status', params.status);
+    searchParams.set('page', String(params.page ?? 1));
+    searchParams.set('limit', String(params.limit ?? 20));
+    return apiRequest<import('../types').AdminUserList>(`/admin/users?${searchParams.toString()}`);
   },
 
   async updateUserStatus(id: string, status: 'ACTIVE' | 'SUSPENDED') {
-    return apiRequest(`/admin/users/${id}/status`, {
+    return apiRequest<{ message: string; user: import('../types').AdminUser }>(`/admin/users/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     });
@@ -441,18 +454,35 @@ export const adminApi = {
     return apiRequest(`/admin/users/${id}`, { method: 'DELETE' });
   },
 
-  async getDefaultCategories(): Promise<Category[]> {
-    return apiRequest('/admin/categories');
+  async getDefaultCategories(includeDeactivated = false): Promise<import('../types').AdminCategory[]> {
+    const response = await apiRequest<{ data: import('../types').AdminCategory[] }>(
+      `/admin/categories?includeDeactivated=${includeDeactivated}`,
+    );
+    return response.data;
   },
 
-  async createDefaultCategory(data: { name: string; color?: string; icon?: string }) {
-    return apiRequest('/admin/categories', {
+  async createDefaultCategory(data: { name: string }): Promise<import('../types').AdminCategory> {
+    return apiRequest<import('../types').AdminCategory>('/admin/categories', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   },
 
+  async updateDefaultCategory(
+    id: string,
+    data: { name?: string; isActive?: boolean },
+  ): Promise<import('../types').AdminCategory> {
+    return apiRequest<import('../types').AdminCategory>(`/admin/categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  },
+
   async deleteDefaultCategory(id: string) {
-    return apiRequest(`/admin/categories/${id}`, { method: 'DELETE' });
+    return apiRequest<{
+      status: 'DEACTIVATED' | 'DELETED';
+      category: import('../types').AdminCategory | null;
+      message: string;
+    }>(`/admin/categories/${id}`, { method: 'DELETE' });
   },
 };

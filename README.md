@@ -70,7 +70,8 @@ ExpenseAI/
 │   │   ├── services/           # Axios/Fetch API client with JWT 401 refresh interception
 │   │   └── types/              # Comprehensive TypeScript interfaces
 │   └── tailwind.config.js      # Custom Comet design tokens
-├── server/                     # Backend REST API (Node.js + Express + Prisma)
+├── backend/                    # Canonical backend REST API (Node.js + Express + Prisma)
+├── server/                     # Deprecated legacy backend retained only for reference/rollback
 │   ├── prisma/                 # Prisma PostgreSQL schema and seed definitions
 │   ├── src/
 │   │   ├── controllers/        # Auth, Incomes, Expenses, Budgets, Receipts, Insights, Admin
@@ -91,12 +92,9 @@ ExpenseAI/
 - **Docker**: (Optional, for running local PostgreSQL container)
 
 ### 2. Installation
-Clone the repository and install dependencies for both client and server:
+Clone the repository and install dependencies for the canonical `client` and `backend` workspaces:
 ```bash
-# In project root:
 npm install
-cd client && npm install
-cd ../server && npm install
 ```
 
 ### 3. Database Initialization (PostgreSQL)
@@ -104,27 +102,37 @@ To run local PostgreSQL using Docker Compose:
 ```bash
 docker compose up -d postgres
 ```
-Copy `.env.example` to `server/.env`, then set `DATABASE_URL` to the local PostgreSQL URL configured in `docker-compose.yml` and provide local JWT secrets. Generate the Prisma client, create/apply the initial migration, and seed default categories:
-```bash
-npm --workspace=server run prisma:generate
-npm --workspace=server run prisma:migrate -- --name init
-npm --workspace=server run prisma:seed
-```
-The API connects to PostgreSQL before listening and reports database readiness at `/health`. The Prisma schema and connection are being introduced first; most API controllers still use the in-memory store and will need to be migrated to Prisma for application records to persist.
+Copy `backend/.env.example` to `backend/.env` and set the required placeholder values. Copy `client/.env.example` to `client/.env` if a frontend API URL override is needed.
+
+The canonical Prisma schema and migration history are in `backend/prisma/`. Migration generation and deployment are controlled from the backend package; do not treat `server/prisma/` as the canonical schema.
 
 ### 4. Running the Development Servers
-Run both client and server concurrently from the monorepo root:
+Run the canonical backend and frontend concurrently from the monorepo root:
 ```bash
 npm run dev
 ```
 Or start them individually:
 ```bash
-# Terminal 1: Backend Server (runs on http://localhost:5000)
-npm run dev:server
+# Terminal 1: Canonical backend (runs on http://localhost:5000)
+npm run dev:backend
 
 # Terminal 2: Frontend Web App (runs on http://localhost:5173)
 npm run dev:client
 ```
+
+### Canonical build and test commands
+```bash
+npm run build:backend
+npm run build:client
+npm run build
+npm run test:backend
+npm run test:backend:unit
+npm run lint:client
+```
+
+Database-backed integration tests require the guarded disposable test database described in [backend/TESTING.md](./backend/TESTING.md). Do not run migration or integration commands against a production database.
+
+The `server/` directory is a deprecated legacy implementation retained for reference and rollback. Root scripts, package workspaces and canonical hosting instructions use `backend/` instead.
 
 ---
 
@@ -143,10 +151,11 @@ The application is pre-seeded with two active accounts:
 
 ## 📖 API Documentation & Swagger
 
-Interactive Swagger/OpenAPI documentation is available at:
-👉 **[http://localhost:5000/api/v1/docs](http://localhost:5000/api/v1/docs)**
+Interactive Swagger/OpenAPI documentation is not currently mounted by the canonical backend. Canonical endpoint documentation is maintained in the markdown files below.
 
 The database-backed backend's receipt upload, OCR, confirmation, and management API is documented in [backend/RECEIPTS.md](./backend/RECEIPTS.md).
+The privacy, configuration, migration, and scheduled-generation details for financial insights are documented in [backend/INSIGHTS.md](./backend/INSIGHTS.md).
+The RBAC, administrator API, bootstrap, audit and privacy requirements are documented in [backend/ADMIN.md](./backend/ADMIN.md).
 
 ### Summary of REST Endpoints (`/api/v1`)
 - **Authentication**: `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/profile`, `DELETE /auth/account`.
@@ -176,7 +185,7 @@ Copy `.env.example` to `.env` in the root or individual packages:
 | `DATABASE_URL` | `postgresql://postgres:postgrespassword@localhost:5432/expenseai?schema=public` | PostgreSQL connection string |
 | `JWT_SECRET` | *(32+ char secret)* | Secret key for 15-minute access tokens |
 | `JWT_REFRESH_SECRET` | *(32+ char secret)* | Secret key for 7-day httpOnly refresh cookies |
-| `CLIENT_URL` | `http://localhost:5173` | Allowed CORS frontend origin |
+| `FRONTEND_URL` | `http://localhost:5173` | Allowed CORS frontend origin for the canonical backend |
 | `OPENAI_API_KEY` | *(Optional)* | OpenAI API key for AI insights (falls back to rule engine if absent) |
 | `CLOUDINARY_CLOUD_NAME` | *(Local development optional)* | Cloudinary cloud name (local development uses backend `uploads/` when unset) |
 | `CLOUDINARY_API_KEY` | *(Local development optional)* | Cloudinary API key; all three Cloudinary values are required in production |
@@ -221,6 +230,8 @@ npm test
 
 ## 🚢 Production Deployment
 
+Production deployment is not complete.
+
 - **Frontend (Vercel)**:
   - Framework Preset: `Vite`
   - Root Directory: `client`
@@ -228,10 +239,10 @@ npm test
   - Output Directory: `dist`
   - Set `VITE_API_BASE_URL` to your production backend URL.
 - **Backend (Railway or Render)**:
-  - Root Directory: `server`
+  - Root Directory: `backend`
   - Build Command: `npm run build`
   - Start Command: `npm start`
-  - Provision environment variables (`DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`).
+  - Provision environment variables (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, and any enabled external integrations).
 - **Database (Neon PostgreSQL)**:
   - Provision a serverless PostgreSQL instance on Neon.tech and paste the connection string into `DATABASE_URL`. Run `npm run prisma:generate && npm run prisma:migrate`.
 

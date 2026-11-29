@@ -79,10 +79,10 @@ Every endpoint is authenticated and checks receipt ownership. Local files are se
 
 ## Configuration and migration
 
-Copy `backend/.env.example` to `backend/.env`. For local development, omit all Cloudinary values to use the backend's `uploads/` directory. Production requires all three:
+Use Node.js 20.19 or newer (or 22.12+ / 24+) for the Prisma 7 toolchain and PostgreSQL driver adapter. Copy `backend/.env.example` to `backend/.env`. For local development, omit all Cloudinary values to use the backend's `uploads/` directory. Production requires all three:
 
 - `CLOUDINARY_CLOUD_NAME`
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-Do not expose these values to the frontend. Tesseract.js runs in the backend process and uses the English language model without an OCR API credential. By default, Tesseract.js fetches its trained data from jsDelivr during worker initialization, so the backend needs outbound network access on first use (the library caches the data). The additive receipt-storage migration is `20261128000000_receipt_storage_cleanup`. Review and back up the database, then use `npx prisma migrate deploy` from `backend/` to apply pending migrations. Do not reset or push the schema.
+Do not expose these values to the frontend. Tesseract.js runs in the backend process and uses the English language model without an OCR API credential. By default, Tesseract.js fetches its trained data from jsDelivr during worker initialization, so the backend needs outbound network access on first use (the library caches the data). The additive receipt-storage migration is `20261128000000_receipt_storage_cleanup`. It stops if existing `Receipt.fileUrl` values are absolute HTTP(S) URLs, because those need an explicit storage-reference migration rather than being silently reclassified as local files. Review any such legacy references, back up the database, then use `npx prisma migrate deploy` from `backend/` to apply pending migrations. Do not reset or push the schema.
