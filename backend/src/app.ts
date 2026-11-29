@@ -14,6 +14,9 @@ import planningRoutes from './routes/planning.routes';
 import notificationsRoutes from './routes/notifications.routes';
 import insightsRoutes from './routes/insights.routes';
 import receiptsRoutes from './routes/receipts.routes';
+import reportRoutes from './routes/report.routes';
+import exportRoutes from './routes/export.routes';
+import adminRoutes from './routes/admin.routes';
 
 const app = express();
 
@@ -23,6 +26,7 @@ app.use(
   cors({
     origin: env.FRONTEND_URL,
     credentials: true,
+    exposedHeaders: ['X-Insight-Disclaimer'],
   })
 );
 
@@ -46,6 +50,12 @@ app.use('/api/v1/insights', insightsRoutes);
 app.use('/api/insights', insightsRoutes);
 app.use('/api/v1/receipts', receiptsRoutes);
 app.use('/api/receipts', receiptsRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/v1/reports', reportRoutes);
+app.use('/api/export', exportRoutes);
+app.use('/api/v1/export', exportRoutes);
+app.use('/api/v1/admin', adminRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get("/", (_req, res) => {
   res.json({

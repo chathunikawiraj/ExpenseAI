@@ -20,6 +20,10 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
+  OPENAI_API_KEY: z.string().optional().default(''),
+  OPENAI_MODEL: z.string().trim().min(1).default('gpt-4o-mini'),
+  INSIGHT_AI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(15_000),
+  INSIGHT_AI_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

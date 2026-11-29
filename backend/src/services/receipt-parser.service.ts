@@ -67,6 +67,24 @@ const parseDate = (text: string): string | null => {
   return dateOnly(year, month, day);
 };
 
+const extractDate = (text: string): string | null => {
+  const lines = text.split(/\r?\n/);
+  const excludedDateLine = /\b(expir(?:y|es|ation)|valid\s+until|due\s+date|ship(?:ment|ped)?\s+date)\b/i;
+  const labelledDateLine = /\b(?:transaction|purchase|sale|invoice|receipt)\s+date\b|\bdate\b/i;
+  const labelledDates = lines
+    .filter((line) => labelledDateLine.test(line) && !excludedDateLine.test(line))
+    .map(parseDate)
+    .filter((date): date is string => date !== null);
+  const candidates = labelledDates.length > 0
+    ? labelledDates
+    : lines
+      .filter((line) => !excludedDateLine.test(line))
+      .map(parseDate)
+      .filter((date): date is string => date !== null);
+  const uniqueDates = [...new Set(candidates)];
+  return uniqueDates.length === 1 ? uniqueDates[0] : null;
+};
+
 const parseAmount = (value: string): number | null => {
   let normalized = value.replace(/[^\d.,]/g, '');
   const lastComma = normalized.lastIndexOf(',');
@@ -186,7 +204,7 @@ export const parseReceiptText = (
   categories: ReceiptCategoryOption[]
 ): ParsedReceipt => ({
   vendor: extractVendor(text),
-  date: parseDate(text),
+  date: extractDate(text),
   amount: extractTotal(text),
   suggestedCategoryId: suggestCategory(text, categories),
 });

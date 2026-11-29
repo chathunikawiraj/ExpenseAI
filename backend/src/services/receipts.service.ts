@@ -106,6 +106,20 @@ const uploadImage = async (
 
 const cleanFailedUpload = async (stored: StoredReceiptObject) => {
   try {
+    await prisma.receiptStorageCleanup.create({
+      data: {
+        provider: stored.provider,
+        storageKey: stored.storageKey,
+        storageFormat: stored.storageFormat,
+      },
+    });
+    await drainReceiptStorageCleanupQueue();
+    return;
+  } catch (queueError) {
+    console.error('[ExpenseAI receipt storage] Could not queue failed upload cleanup:', queueError);
+  }
+
+  try {
     await deleteReceiptObject(stored.provider, stored.storageKey, stored.storageFormat);
   } catch (cleanupError) {
     console.error('[ExpenseAI receipt storage] Failed to clean up an unrecorded upload:', cleanupError);

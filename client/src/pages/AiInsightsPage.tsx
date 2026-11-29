@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/layout/AppShell';
 import { useToast } from '../components/common/Toast';
 import {
@@ -6,31 +6,38 @@ import {
   ShieldCheck,
   RefreshCw,
   Lightbulb,
-  TrendingDown,
-  TrendingUp,
   AlertCircle,
   BrainCircuit,
   Lock
 } from 'lucide-react';
 import { insightsApi } from '../services/apiService';
 import { InsightItem } from '../types';
-import { getAccessToken } from '../services/api';
 import { ResourceStatus } from '../components/common/ResourceStatus';
+import { EmptyState } from '../components/common/EmptyState';
+
+const DISCLAIMER =
+  'These insights are for informational purposes only and do not constitute professional financial advice.';
+
+const currentMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
 
 export const AiInsightsPage: React.FC = () => {
   const { showToast } = useToast();
   const [insights, setInsights] = useState<InsightItem[]>([]);
   const [isRegenerating, setIsRegenerating] = useState(false);
-  const [isLoading, setIsLoading] = useState(Boolean(getAccessToken()));
+  const generationInFlight = useRef(false);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth());
+  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (!getAccessToken()) {
-      setIsLoading(false);
-      return;
-    }
-
     let active = true;
+    setIsLoading(true);
+    setLoadError(null);
     insightsApi.getInsights()
       .then((items) => {
         if (active) setInsights(items);
@@ -45,31 +52,32 @@ export const AiInsightsPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryCount]);
 
   const handleRegenerate = async () => {
+    if (generationInFlight.current) return;
+    generationInFlight.current = true;
     setIsRegenerating(true);
+    setGenerationError(null);
     try {
-      if (getAccessToken()) {
-        const res = await insightsApi.generateInsights('2026-09');
-        setInsights((items) => [res.insight, ...items]);
-        showToast('New AI spending analysis generated successfully!', 'success');
-      } else {
-        const generatedInsight: InsightItem = {
-          id: `ins_${Date.now()}`,
-          userId: 'usr_01j7890123456789abcdef01',
-          period: '2026-09',
-          text: 'Utilities and recurring subscriptions account for only 8% of your overall monthly cash outflow. Your fixed cost ratio is exceptionally healthy.',
-          source: 'AI',
-          createdAt: new Date().toISOString(),
-        };
-        setInsights((items) => [generatedInsight, ...items]);
-        showToast('Demo insight added locally. Sign in to generate a server-backed insight.', 'info');
-      }
+      const res = await insightsApi.generateInsights(selectedMonth);
+      setInsights((items) => [
+        res.insight,
+        ...items.filter((item) => item.id !== res.insight.id),
+      ]);
+      showToast(
+        res.insight.source === 'AI'
+          ? 'AI spending analysis generated successfully.'
+          : 'Rule-based spending analysis generated successfully.',
+        'success',
+      );
     } catch (cause) {
-      showToast(cause instanceof Error ? cause.message : 'Could not generate insights.', 'error');
+      const message = cause instanceof Error ? cause.message : 'Could not generate insights.';
+      setGenerationError(message);
+      showToast(message, 'error');
     } finally {
       setIsRegenerating(false);
+      generationInFlight.current = false;
     }
   };
 
@@ -90,14 +98,7 @@ export const AiInsightsPage: React.FC = () => {
         <ResourceStatus
           isLoading={isLoading}
           error={loadError}
-          onRetry={() => {
-            setLoadError(null);
-            setIsLoading(true);
-            insightsApi.getInsights()
-              .then(setInsights)
-              .catch((cause: unknown) => setLoadError(cause instanceof Error ? cause.message : 'The server request failed.'))
-              .finally(() => setIsLoading(false));
-          }}
+          onRetry={() => setRetryCount((count) => count + 1)}
         />
 
         <button
@@ -110,6 +111,20 @@ export const AiInsightsPage: React.FC = () => {
         </button>
       </div>
 
+      <div className="flex items-center gap-3 bg-white border border-gray-100 rounded-3xl px-4 py-3 shadow-sm">
+        <label htmlFor="insight-month" className="text-xs font-bold text-navy">
+          Reporting month
+        </label>
+        <input
+          id="insight-month"
+          type="month"
+          value={selectedMonth}
+          onChange={(event) => event.target.value && setSelectedMonth(event.target.value)}
+          disabled={isRegenerating}
+          className="px-3 py-1.5 bg-[#F8F9FE] border border-gray-200 rounded-full text-xs font-semibold text-navy focus:outline-none disabled:opacity-60"
+        />
+      </div>
+
       {/* Mandatory Informational Disclaimer Banner (FR-33) */}
       <div className="p-4 bg-purple-50/70 border border-purple-200/60 rounded-3xl flex items-start gap-3 shadow-sm">
         <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -118,7 +133,7 @@ export const AiInsightsPage: React.FC = () => {
         <div className="flex-1 text-xs">
           <span className="font-bold text-navy">Important Disclaimer (FR-33):</span>
           <p className="text-navy/70 mt-0.5">
-            All AI insights and spending pattern deductions generated by ExpenseAI are strictly informational tools and do not constitute certified financial or investment advice.
+            {insights[0]?.disclaimer || DISCLAIMER}
           </p>
         </div>
         <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-white rounded-full text-[11px] font-bold text-primary shadow-sm border border-purple-100 flex-shrink-0">
@@ -127,7 +142,21 @@ export const AiInsightsPage: React.FC = () => {
         </div>
       </div>
 
+      {generationError && (
+        <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <span className="font-bold">Insight generation failed.</span> {generationError}
+        </div>
+      )}
+
       {/* Insights Cards Grid */}
+      {!isLoading && !loadError && insights.length === 0 && (
+        <EmptyState
+          title="No saved insights"
+          description="Select a reporting month, then generate your first live financial insight."
+          actionLabel={isRegenerating ? 'Generating...' : 'Generate insight'}
+          onAction={handleRegenerate}
+        />
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {insights.map((item, index) => (
           <div
@@ -186,7 +215,7 @@ export const AiInsightsPage: React.FC = () => {
             Zero-PII Privacy Protection Pipeline (SRS FR-31)
           </h4>
           <p className="text-xs text-navy-muted mt-1 leading-relaxed">
-            ExpenseAI strips all personally identifiable information (PII) before contacting the AI model. Only anonymized numerical totals, percentage variances, and category labels are passed. Your name, email, receipt images, and notes are never sent externally.
+            ExpenseAI sends only anonymized aggregate totals and opaque category/budget keys to the AI model. Names, email addresses, transaction descriptions, receipt images, vendor details, and individual records remain in the backend and are never sent externally.
           </p>
         </div>
       </div>

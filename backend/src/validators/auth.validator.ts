@@ -22,7 +22,7 @@ export const registerSchema = z.object({
 
   currency: z.string().regex(/^[A-Za-z]{3}$/).optional(),
   monthlyIncome: z.number().finite().nonnegative().optional(),
-});
+}).strict();
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -49,7 +49,7 @@ export const updateProfileSchema = z.object({
   email: emailSchema.optional(),
   currency: z.string().regex(/^[A-Za-z]{3}$/).optional(),
   monthlyIncome: z.number().finite().nonnegative().optional(),
-}).refine((value) => Object.keys(value).length > 0, "Provide at least one profile field to update");
+}).strict().refine((value) => Object.keys(value).length > 0, "Provide at least one profile field to update");
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export const verifyEmailSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/i) });
 export const resetPasswordSchema = z.object({
