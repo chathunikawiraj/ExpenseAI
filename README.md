@@ -240,7 +240,7 @@ Production deployment is not complete.
   - Set `VITE_API_BASE_URL` to your production backend URL.
 - **Backend (Railway or Render)**:
   - Root Directory: `backend`
-  - Build Command: `npm run build`
+  - Build Command: `npm run build` (generates Prisma Client before compiling TypeScript).
   - Start Command: `npm start`
   - Provision environment variables (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, and any enabled external integrations).
 - **Database (Neon PostgreSQL)**:

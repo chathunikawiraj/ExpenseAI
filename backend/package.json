@@ -9,8 +9,9 @@
     "test:integration": "tsx --test --test-concurrency=1 src/__tests__/analytics.test.ts src/__tests__/auth.test.ts src/__tests__/budget_monitoring.integration.test.ts src/__tests__/expense.test.ts src/__tests__/income.test.ts src/__tests__/planning_account.test.ts src/__tests__/receipt.integration.test.ts src/__tests__/report.integration.test.ts src/__tests__/export.integration.test.ts src/__tests__/savings_goals.integration.test.ts src/__tests__/transaction.test.ts",
     "bootstrap:admin": "tsx src/scripts/bootstrap-admin.ts",
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js"
+    "build": "npm run prisma:generate && tsc",
+    "start": "node dist/server.js",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma"
   },
   "keywords": [],
   "author": "",
