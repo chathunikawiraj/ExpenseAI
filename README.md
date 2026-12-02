@@ -246,6 +246,8 @@ Production deployment is not complete.
 - **Database (Neon PostgreSQL)**:
   - Provision a serverless PostgreSQL instance on Neon.tech and paste the connection string into `DATABASE_URL`. Run `npm run prisma:generate && npm run prisma:migrate`.
 
+When the Vercel frontend and Railway backend use different domains, the production refresh-token cookie uses `SameSite=None; Secure` for credentialed cross-site requests. Development continues to use `SameSite=Lax`. Configure `FRONTEND_URL` to the exact Vercel origin.
+
 ---
 
 ## 📄 License
