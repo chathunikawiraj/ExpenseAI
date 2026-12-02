@@ -22,7 +22,7 @@ import { analyticsApi } from '../services/apiService';
 import type { MonthlyReport } from '../types';
 import { formatCurrency } from '../utils/formatCurrency';
 
-const colors = ['#9275F5', '#F17D9A', '#647FEA', '#4BC9A2', '#B49AFF'];
+const colors = ['#F0782F', '#E98B59', '#F3A04E', '#4BC9A2', '#F8B77E'];
 
 const currentMonth = () => {
   const now = new Date();

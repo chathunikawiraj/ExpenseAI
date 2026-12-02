@@ -32,7 +32,7 @@ const iconMap: Record<string, React.ElementType> = {
 
 export const CategoryBadge: React.FC<CategoryBadgeProps> = ({
   name,
-  color = '#9275F5',
+  color = '#F0782F',
   icon,
   className = '',
 }) => {

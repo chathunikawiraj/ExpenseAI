@@ -69,7 +69,7 @@ export const AiInsightCarouselCard: React.FC<AiInsightCarouselCardProps> = ({
         </button>
 
         {/* Illustrated Wallet artwork */}
-        <div className="w-32 h-32 rounded-full bg-[#292D43] flex items-center justify-center relative shadow-inner">
+        <div className="w-32 h-32 rounded-full bg-[#211B16] flex items-center justify-center relative shadow-inner">
           <svg viewBox="0 0 100 100" className="w-20 h-20">
             {/* Green leaves background */}
             <path d="M 28 65 Q 20 40 38 48 Q 30 70 28 65 Z" fill="#4BC9A2" />

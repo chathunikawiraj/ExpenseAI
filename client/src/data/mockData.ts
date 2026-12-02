@@ -24,13 +24,13 @@ export const mockUser: User = {
 
 export const mockCategories: Category[] = [
   { id: 'cat_01', name: 'Food & Dining', isDefault: true, color: '#F17D9A', icon: 'Utensils' },
-  { id: 'cat_02', name: 'Transportation', isDefault: true, color: '#647FEA', icon: 'Car' },
-  { id: 'cat_03', name: 'Entertainment', isDefault: true, color: '#B49AFF', icon: 'Film' },
+  { id: 'cat_02', name: 'Transportation', isDefault: true, color: '#F3A04E', icon: 'Car' },
+  { id: 'cat_03', name: 'Entertainment', isDefault: true, color: '#F8B77E', icon: 'Film' },
   { id: 'cat_04', name: 'Education', isDefault: true, color: '#F3BD65', icon: 'GraduationCap' },
   { id: 'cat_05', name: 'Utilities & Bills', isDefault: true, color: '#4BC9A2', icon: 'Zap' },
   { id: 'cat_06', name: 'Healthcare', isDefault: true, color: '#65A9F5', icon: 'HeartPulse' },
-  { id: 'cat_07', name: 'Shopping & Tech', isDefault: true, color: '#9275F5', icon: 'ShoppingBag' },
-  { id: 'cat_08', name: 'Other', isDefault: true, color: '#A5A5BE', icon: 'MoreHorizontal' },
+  { id: 'cat_07', name: 'Shopping & Tech', isDefault: true, color: '#F0782F', icon: 'ShoppingBag' },
+  { id: 'cat_08', name: 'Other', isDefault: true, color: '#AAA096', icon: 'MoreHorizontal' },
 ];
 
 export const mockExpenses: Expense[] = [

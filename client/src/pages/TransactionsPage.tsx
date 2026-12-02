@@ -134,7 +134,7 @@ export const TransactionsPage: React.FC = () => {
           date: transaction.date,
           type: transaction.type,
           category: transaction.category?.name || (transaction.type === 'income' ? 'Income' : 'Uncategorized'),
-          categoryColor: transaction.category?.color || (transaction.type === 'income' ? '#4BC9A2' : '#9275F5'),
+          categoryColor: transaction.category?.color || (transaction.type === 'income' ? '#4BC9A2' : '#F0782F'),
           categoryId: transaction.categoryId,
           paymentMethod: transaction.paymentMethod ?? undefined,
           description: transaction.description,
@@ -222,7 +222,7 @@ export const TransactionsPage: React.FC = () => {
         date: expense.date,
         type: 'expense',
         category: category?.name || 'Uncategorized',
-        categoryColor: category?.color || '#9275F5',
+        categoryColor: category?.color || '#F0782F',
         categoryId: expense.categoryId,
         paymentMethod: expense.paymentMethod ?? undefined,
         description: expense.description ?? undefined,
@@ -746,7 +746,7 @@ export const TransactionsPage: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <CategoryBadge
                         name={tx.category || 'General'}
-                        color={tx.categoryColor || '#9275F5'}
+                        color={tx.categoryColor || '#F0782F'}
                       />
                     </td>
 

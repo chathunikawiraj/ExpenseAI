@@ -23,16 +23,16 @@ import { useAuth } from '../context/AuthContext';
 import { formatCurrency } from '../utils/formatCurrency';
 
 const tooltipContentStyle = {
-  backgroundColor: '#22263A',
+  backgroundColor: '#1B1815',
   borderRadius: '16px',
-  border: '1px solid #363B55',
-  color: '#F4F2FF',
+  border: '1px solid #382D23',
+  color: '#F4EFE9',
   boxShadow: '0 12px 30px rgba(0, 0, 0, 0.35)',
   fontSize: '12px',
 };
 
-const tooltipLabelStyle = { color: '#F4F2FF', fontWeight: 700 };
-const tooltipItemStyle = { color: '#F4F2FF' };
+const tooltipLabelStyle = { color: '#F4EFE9', fontWeight: 700 };
+const tooltipItemStyle = { color: '#F4EFE9' };
 
 export const AnalyticsPage: React.FC = () => {
   const { user } = useAuth();
@@ -72,7 +72,7 @@ export const AnalyticsPage: React.FC = () => {
     name: item.name,
     value: item.amount,
     percentage: item.percentage,
-    color: ['#9275F5', '#F17D9A', '#647FEA', '#4BC9A2', '#B49AFF'][index % 5],
+    color: ['#F0782F', '#E98B59', '#F3A04E', '#4BC9A2', '#F8B77E'][index % 5],
   }));
   const momData = (trends?.monthly ?? []).map((item) => {
     const [year, monthNumber] = item.month.split('-');
@@ -174,9 +174,9 @@ export const AnalyticsPage: React.FC = () => {
           <div className="h-64 w-full my-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={momData} margin={{ top: 20, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#363B55" />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#A5A5BE' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#A5A5BE' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#382D23" />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#AAA096' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: '#AAA096' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={tooltipContentStyle}
                   labelStyle={tooltipLabelStyle}
@@ -245,9 +245,9 @@ export const AnalyticsPage: React.FC = () => {
         <div className="h-60 w-full mt-4">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={trendData} margin={{ top: 20, right: 20, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#363B55" />
-              <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#A5A5BE' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12, fill: '#A5A5BE' }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#382D23" />
+              <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#AAA096' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 12, fill: '#AAA096' }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={tooltipContentStyle}
                 labelStyle={tooltipLabelStyle}
@@ -257,9 +257,9 @@ export const AnalyticsPage: React.FC = () => {
               <Line
                 type="monotone"
                 dataKey="spend"
-                stroke="#9275F5"
+                stroke="#F0782F"
                 strokeWidth={3}
-                dot={{ r: 4, fill: '#9275F5' }}
+                dot={{ r: 4, fill: '#F0782F' }}
                 activeDot={{ r: 8 }}
               />
             </LineChart>

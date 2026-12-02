@@ -101,7 +101,7 @@ export const RightPanelSummary: React.FC<RightPanelSummaryProps> = ({
 
         <button
           onClick={onViewMoreTransactions || (() => navigate('/transactions'))}
-          className="w-full mt-4 py-2.5 bg-primary-light hover:bg-[#363B55] text-primary text-xs font-bold rounded-full transition-colors flex items-center justify-center gap-1"
+          className="w-full mt-4 py-2.5 bg-primary-light hover:bg-[#382D23] text-primary text-xs font-bold rounded-full transition-colors flex items-center justify-center gap-1"
         >
           View More <ChevronRight className="w-3.5 h-3.5" />
         </button>

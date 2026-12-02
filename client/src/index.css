@@ -4,12 +4,12 @@
 
 @layer base {
   body {
-    background-color: #171A2B;
-    color: #F4F2FF;
+    background-color: #0B0907;
+    color: #F4EFE9;
   }
 }
 
-/* Subtle purple ambient glow for the Midnight AI theme */
+/* Subtle warm glow for the dark finance theme */
 .bg-ambient-blobs {
   position: fixed;
   top: 0;
@@ -25,7 +25,7 @@
   position: absolute;
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(146, 117, 245, 0.12) 0%, rgba(146, 117, 245, 0) 70%);
+  background: radial-gradient(circle, rgba(240, 120, 47, 0.13) 0%, rgba(240, 120, 47, 0) 70%);
   filter: blur(60px);
   top: -150px;
   left: 15%;
@@ -36,7 +36,7 @@
   position: absolute;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(180, 154, 255, 0.1) 0%, rgba(180, 154, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(215, 101, 32, 0.1) 0%, rgba(215, 101, 32, 0) 70%);
   filter: blur(80px);
   top: -200px;
   right: -100px;
@@ -47,7 +47,7 @@
   position: absolute;
   width: 550px;
   height: 550px;
-  background: radial-gradient(circle, rgba(100, 127, 234, 0.1) 0%, rgba(100, 127, 234, 0) 70%);
+  background: radial-gradient(circle, rgba(243, 160, 78, 0.08) 0%, rgba(243, 160, 78, 0) 70%);
   filter: blur(70px);
   bottom: -150px;
   left: -100px;
@@ -63,20 +63,20 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #363B55;
+  background: #382D23;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #647FEA;
+  background: #F0782F;
 }
 
 @layer utilities {
   .bg-navy {
-    background-color: #171A2B;
+    background-color: #0B0907;
   }
 
   .text-white {
-    color: #F4F2FF;
+    color: #F4EFE9;
   }
 
   .card-hover {
@@ -89,7 +89,7 @@
     .card-hover:hover {
       z-index: 20;
       transform: translateY(-5px) scale(1.025);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(146, 117, 245, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(240, 120, 47, 0.25);
     }
   }
 
@@ -180,5 +180,5 @@
 }
 
 [class~="bg-[#F8F9FE]"] {
-  background-color: #22263A;
+  background-color: #211B16;
 }

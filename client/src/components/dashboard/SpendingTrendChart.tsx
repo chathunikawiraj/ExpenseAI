@@ -219,8 +219,8 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
           <AreaChart data={periodData.trend} margin={{ top: 20, right: 10, left: 10, bottom: 0 }}>
             <defs>
               <linearGradient id="purpleGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#9275F5" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#9275F5" stopOpacity={0.0} />
+                <stop offset="5%" stopColor="#F0782F" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="#F0782F" stopOpacity={0.0} />
               </linearGradient>
               <linearGradient id="greenGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#4BC9A2" stopOpacity={0.2} />
@@ -265,11 +265,11 @@ export const SpendingTrendChart: React.FC<SpendingTrendChartProps> = ({
             <Area
               type="monotone"
               dataKey="expense"
-              stroke="#9275F5"
+              stroke="#F0782F"
               strokeWidth={3}
               fillOpacity={1}
               fill="url(#purpleGradient)"
-              activeDot={{ r: 6, fill: '#9275F5', stroke: '#FFFFFF', strokeWidth: 3 }}
+              activeDot={{ r: 6, fill: '#F0782F', stroke: '#FFFFFF', strokeWidth: 3 }}
             />
           </AreaChart>
         </ResponsiveContainer>

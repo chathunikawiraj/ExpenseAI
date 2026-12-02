@@ -55,7 +55,7 @@ export const CategorySpendingCard: React.FC<CategorySpendingCardProps> = ({
         ) : breakdown && breakdown.totalExpenses > 0 && topCategories.length > 0 ? (
           topCategories.map((item) => {
             const category = categories.find((entry) => entry.id === item.categoryId);
-            const color = category?.color || '#9275F5';
+            const color = category?.color || '#F0782F';
             const percentage = Math.max(0, Math.min(item.percentage, 100));
             return (
               <div
