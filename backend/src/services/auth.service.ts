@@ -39,6 +39,7 @@ export interface PublicUser {
   role: 'USER' | 'ADMIN';
   currency: string;
   monthlyIncome: number;
+  avatarUrl: string | null;
   status: 'ACTIVE' | 'SUSPENDED';
   isVerified: boolean;
 }
@@ -50,6 +51,7 @@ const toPublicUser = (user: User): PublicUser => ({
   role: user.role,
   currency: user.currency,
   monthlyIncome: Number(user.monthlyIncome ?? 0),
+  avatarUrl: user.avatarUrl,
   status: user.status,
   isVerified: user.isVerified,
 });

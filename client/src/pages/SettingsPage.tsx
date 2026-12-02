@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/layout/AppShell';
 import { Modal } from '../components/common/Modal';
 import { PasswordInput } from '../components/common/PasswordInput';
+import { ProfileAvatar } from '../components/common/ProfileAvatar';
 import { useToast } from '../components/common/Toast';
 import {
   User,
+  Camera,
   Mail,
   DollarSign,
   Globe,
@@ -31,6 +33,8 @@ export const SettingsPage: React.FC = () => {
   const [monthlyIncome, setMonthlyIncome] = useState(String(user?.monthlyIncome ?? mockUser.monthlyIncome));
   const [currency, setCurrency] = useState(user?.currency || mockUser.currency);
   const [isSaving, setIsSaving] = useState(false);
+  const [isAvatarSaving, setIsAvatarSaving] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // Password fields
   const [currentPassword, setCurrentPassword] = useState('');
@@ -78,6 +82,46 @@ export const SettingsPage: React.FC = () => {
       showToast(cause instanceof Error ? cause.message : 'Could not save your profile.', 'error');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      showToast('Choose a JPG or PNG image.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Profile picture must be 5 MB or smaller.', 'error');
+      return;
+    }
+
+    setIsAvatarSaving(true);
+    try {
+      const response = await authApi.uploadProfileAvatar(file);
+      updateUser(response.user);
+      showToast('Profile picture updated.', 'success');
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'Could not upload your profile picture.', 'error');
+    } finally {
+      setIsAvatarSaving(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    if (!user?.avatarUrl) return;
+
+    setIsAvatarSaving(true);
+    try {
+      const response = await authApi.removeProfileAvatar();
+      updateUser(response.user);
+      showToast('Profile picture removed.', 'success');
+    } catch (cause) {
+      showToast(cause instanceof Error ? cause.message : 'Could not remove your profile picture.', 'error');
+    } finally {
+      setIsAvatarSaving(false);
     }
   };
 
@@ -155,6 +199,48 @@ export const SettingsPage: React.FC = () => {
             <div>
               <h3 className="text-base font-bold text-navy">Profile Details</h3>
               <p className="text-xs text-navy-muted">Update your public name, email, and baseline income</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-[#F8F9FE] p-4">
+            <ProfileAvatar
+              name={user?.name || name || 'User'}
+              avatarUrl={user?.avatarUrl}
+              className="h-20 w-20 border-2 border-white text-2xl shadow-sm"
+            />
+            <div className="min-w-0 flex-1">
+              <h4 className="text-sm font-bold text-navy">Profile picture</h4>
+              <p className="mt-1 text-[11px] text-navy-muted">JPG or PNG, up to 5 MB.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={isAvatarSaving}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[11px] font-bold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  {isAvatarSaving ? 'Saving...' : 'Choose photo'}
+                </button>
+                {user?.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleAvatarRemove}
+                    disabled={isAvatarSaving}
+                    className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-4 py-2 text-[11px] font-bold text-rose-600 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Remove photo
+                  </button>
+                )}
+              </div>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                onChange={handleAvatarUpload}
+                className="hidden"
+                aria-label="Upload a profile picture"
+              />
             </div>
           </div>
 

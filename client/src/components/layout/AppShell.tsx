@@ -39,7 +39,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               ? {
                   name: user.name,
                   role: user.role.toLowerCase(),
-                  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
+                  avatarUrl: user.avatarUrl,
                 }
               : undefined
           }

@@ -102,6 +102,19 @@ export const authApi = {
     });
   },
 
+  async uploadProfileAvatar(file: File): Promise<{ user: User }> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return apiRequest('/auth/profile/avatar', {
+      method: 'PUT',
+      body: formData,
+    });
+  },
+
+  async removeProfileAvatar(): Promise<{ user: User }> {
+    return apiRequest('/auth/profile/avatar', { method: 'DELETE' });
+  },
+
   async deleteAccount() {
     return apiRequest('/auth/account', {
       method: 'DELETE',

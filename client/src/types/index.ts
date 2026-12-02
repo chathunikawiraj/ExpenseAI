@@ -20,6 +20,7 @@ export interface User {
   role: Role;
   currency: string;
   monthlyIncome: number;
+  avatarUrl: string | null;
   isVerified: boolean;
   status: UserStatus;
   createdAt: string;

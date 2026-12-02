@@ -15,6 +15,7 @@ import {
 } from '../services/auth.service';
 import { AuthError } from '../services/auth.service';
 import { env } from '../config/env';
+import { removeProfileAvatar, uploadProfileAvatar } from '../services/profile-avatar.service';
 
 const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 const refreshCookieOptions = {
@@ -108,6 +109,26 @@ export const updateProfile: RequestHandler = async (req, res) => {
       : 'Profile updated. Check your new email address to verify it before signing in again.',
     user,
   });
+};
+
+export const updateAvatar: RequestHandler = async (req, res) => {
+  if (!req.authUser) throw new AuthError('Authentication is required.', 401, 'UNAUTHENTICATED');
+  if (!req.file) {
+    res.status(400).json({ error: 'A profile picture is required.', code: 'AVATAR_FILE_REQUIRED' });
+    return;
+  }
+
+  await uploadProfileAvatar(req.authUser.userId, req.file);
+  const user = await getAuthenticatedUser(req.authUser);
+  res.status(200).json({ message: 'Profile picture updated.', user });
+};
+
+export const deleteAvatar: RequestHandler = async (req, res) => {
+  if (!req.authUser) throw new AuthError('Authentication is required.', 401, 'UNAUTHENTICATED');
+
+  await removeProfileAvatar(req.authUser.userId);
+  const user = await getAuthenticatedUser(req.authUser);
+  res.status(200).json({ message: 'Profile picture removed.', user });
 };
 
 export const changePassword: RequestHandler = async (req, res) => {

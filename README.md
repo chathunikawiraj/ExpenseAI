@@ -158,7 +158,7 @@ The privacy, configuration, migration, and scheduled-generation details for fina
 The RBAC, administrator API, bootstrap, audit and privacy requirements are documented in [backend/ADMIN.md](./backend/ADMIN.md).
 
 ### Summary of REST Endpoints (`/api/v1`)
-- **Authentication**: `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/profile`, `DELETE /auth/account`.
+- **Authentication**: `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/resend-verification`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `PUT /auth/profile`, `PUT/DELETE /auth/profile/avatar`, `DELETE /auth/account`.
 - **Transactions**: `GET /transactions` (globally sorted and paginated income/expense records), `GET/POST /incomes`, `PUT/DELETE /incomes/:id`, `GET/POST /expenses`, `PUT/DELETE /expenses/:id`, `GET/POST /categories`.
 - **Dashboard Summary**: `GET /analytics/summary` (optional `month=YYYY-MM`, `startDate=YYYY-MM-DD`, or `endDate=YYYY-MM-DD` filters).
 - **Dashboard Analytics**: `GET /analytics/category-breakdown` and `GET /analytics/trends?months=6` provide database-backed category allocations and monthly/daily chart data.
@@ -244,6 +244,7 @@ Production deployment is not complete.
   - Start Command: `npm start`
   - Provision environment variables (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, and any enabled external integrations).
   - For verification and password-reset emails, configure `RESEND_API_KEY` and `EMAIL_FROM` using a verified Resend sender. Resend sends over HTTPS; its test sender can only deliver to the Resend account owner, so verify a domain to email other users. Resend takes priority when both it and SMTP are configured; complete SMTP settings remain available as a fallback.
+  - Profile pictures are stored in Cloudinary. The backend migration adds nullable avatar fields to users and must be applied before using the profile-picture endpoints.
 - **Database (Neon PostgreSQL)**:
   - Provision a serverless PostgreSQL instance on Neon.tech and paste the connection string into `DATABASE_URL`. Run `npm run prisma:generate && npm run prisma:migrate`.
 

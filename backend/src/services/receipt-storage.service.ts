@@ -1,24 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { v2 as cloudinary } from 'cloudinary';
 import type { ReceiptStorageProvider } from '@prisma/client';
-import { env } from '../config/env';
+import { cloudinary, cloudinaryConfigured } from '../config/cloudinary';
 import type { ReceiptImageFormat } from './receipt-file-validation.service';
 
 const uploadsDirectory = path.resolve(process.cwd(), 'uploads');
-const cloudinaryConfigured = Boolean(
-  env.CLOUDINARY_CLOUD_NAME &&
-  env.CLOUDINARY_API_KEY &&
-  env.CLOUDINARY_API_SECRET
-);
-
-if (cloudinaryConfigured) {
-  cloudinary.config({
-    cloud_name: env.CLOUDINARY_CLOUD_NAME,
-    api_key: env.CLOUDINARY_API_KEY,
-    api_secret: env.CLOUDINARY_API_SECRET,
-  });
-}
 
 export interface StoredReceiptObject {
   provider: ReceiptStorageProvider;

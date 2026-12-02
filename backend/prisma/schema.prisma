@@ -46,6 +46,8 @@ model User {
   role          UserRole      @default(USER)
   currency      String        @default("LKR") @db.VarChar(3)
   monthlyIncome Decimal?      @db.Decimal(10, 2)
+  avatarUrl     String?
+  avatarStorageKey String?
   status        AccountStatus @default(ACTIVE)
   isVerified    Boolean       @default(false)
   verificationToken String?   @unique

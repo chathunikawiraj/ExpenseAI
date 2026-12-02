@@ -42,12 +42,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ isAdmin = false }) => {
       {/* Desktop / Tablet Left Sidebar */}
       <aside className="hidden md:flex flex-col items-center py-6 px-3 w-20 lg:w-24 min-h-screen bg-transparent z-20 flex-shrink-0 select-none">
         {/* Brand / Logo */}
-        <div className="mb-10 flex flex-col items-center">
-          <div className="w-12 h-12 rounded-2xl bg-white shadow-comet flex items-center justify-center text-primary group cursor-pointer transition-transform hover:scale-105">
+        <NavLink
+          to="/dashboard"
+          aria-label="Go to dashboard"
+          title="ExpenseAI dashboard"
+          className="mb-10 flex flex-col items-center group"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-white shadow-comet flex items-center justify-center text-primary transition-transform group-hover:scale-105">
             <Rocket className="w-6 h-6 stroke-[2.2] text-primary" />
           </div>
           <span className="text-[10px] font-bold text-navy-muted mt-1 uppercase tracking-wider">AI</span>
-        </div>
+        </NavLink>
 
         {/* Navigation Icons */}
         <nav className="flex-1 flex flex-col items-center space-y-4">

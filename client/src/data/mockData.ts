@@ -16,6 +16,7 @@ export const mockUser: User = {
   role: 'ADMIN',
   currency: 'USD',
   monthlyIncome: 6500.0,
+  avatarUrl: null,
   isVerified: true,
   status: 'ACTIVE',
   createdAt: '2026-08-01T10:00:00Z',

@@ -7,22 +7,29 @@ const MAX_IMAGE_PIXELS = 40_000_000;
 
 export type ReceiptImageFormat = 'jpg' | 'png';
 
-export const validateReceiptImage = async (
-  file: Pick<Express.Multer.File, 'originalname' | 'mimetype' | 'size' | 'buffer'>
+const validateImage = async (
+  file: Pick<Express.Multer.File, 'originalname' | 'mimetype' | 'size' | 'buffer'>,
+  purpose: 'receipt' | 'profile picture',
 ): Promise<ReceiptImageFormat> => {
+  const label = purpose === 'receipt' ? 'Receipt' : 'Profile picture';
+  const invalidImageCode = purpose === 'receipt' ? 'INVALID_RECEIPT_IMAGE' : 'INVALID_PROFILE_IMAGE';
   if (file.size > MAX_FILE_SIZE || file.buffer.length > MAX_FILE_SIZE) {
-    throw new AuthError('Receipt file exceeds the 5 MB limit.', 413, 'RECEIPT_TOO_LARGE');
+    throw new AuthError(
+      `${label} file exceeds the 5 MB limit.`,
+      413,
+      purpose === 'receipt' ? 'RECEIPT_TOO_LARGE' : 'PROFILE_IMAGE_TOO_LARGE'
+    );
   }
   if (!file.buffer.length) {
-    throw new AuthError('Receipt image is empty.', 400, 'INVALID_RECEIPT_IMAGE');
+    throw new AuthError(`${label} image is empty.`, 400, invalidImageCode);
   }
 
   const extension = path.extname(file.originalname).toLowerCase();
   if (extension !== '.jpg' && extension !== '.jpeg' && extension !== '.png') {
     throw new AuthError(
-      'Only JPG, JPEG, and PNG receipt images are supported.',
+      `Only JPG, JPEG, and PNG ${purpose} images are supported.`,
       400,
-      'INVALID_RECEIPT_TYPE'
+      purpose === 'receipt' ? 'INVALID_RECEIPT_TYPE' : 'INVALID_PROFILE_IMAGE_TYPE'
     );
   }
 
@@ -41,7 +48,7 @@ export const validateReceiptImage = async (
     file.buffer[7] === 0x0a;
 
   if (!jpegSignature && !pngSignature) {
-    throw new AuthError('Invalid receipt image content.', 400, 'INVALID_RECEIPT_IMAGE');
+    throw new AuthError(`Invalid ${purpose} image content.`, 400, invalidImageCode);
   }
 
   const signatureFormat = jpegSignature ? 'jpg' : 'png';
@@ -51,9 +58,9 @@ export const validateReceiptImage = async (
       : extension === '.jpg' || extension === '.jpeg';
   if (!extensionMatches) {
     throw new AuthError(
-      'The receipt image content does not match its file extension.',
+      `The ${purpose} image content does not match its file extension.`,
       400,
-      'INVALID_RECEIPT_IMAGE'
+      invalidImageCode
     );
   }
 
@@ -64,9 +71,9 @@ export const validateReceiptImage = async (
       : file.mimetype === 'image/jpeg' || file.mimetype === 'image/jpg');
   if (!mimeMatches) {
     throw new AuthError(
-      'The receipt image content does not match its media type.',
+      `The ${purpose} image content does not match its media type.`,
       400,
-      'INVALID_RECEIPT_IMAGE'
+      invalidImageCode
     );
   }
 
@@ -93,11 +100,19 @@ export const validateReceiptImage = async (
     }).stats();
   } catch {
     throw new AuthError(
-      'The uploaded file is not a valid, readable receipt image.',
+      `The uploaded file is not a valid, readable ${purpose} image.`,
       400,
-      'INVALID_RECEIPT_IMAGE'
+      invalidImageCode
     );
   }
 
   return signatureFormat;
 };
+
+export const validateReceiptImage = (
+  file: Pick<Express.Multer.File, 'originalname' | 'mimetype' | 'size' | 'buffer'>
+): Promise<ReceiptImageFormat> => validateImage(file, 'receipt');
+
+export const validateProfileImage = (
+  file: Pick<Express.Multer.File, 'originalname' | 'mimetype' | 'size' | 'buffer'>
+): Promise<ReceiptImageFormat> => validateImage(file, 'profile picture');

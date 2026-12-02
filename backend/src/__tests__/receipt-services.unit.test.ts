@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import { parseReceiptText } from '../services/receipt-parser.service.js';
-import { validateReceiptImage } from '../services/receipt-file-validation.service.js';
+import {
+  validateProfileImage,
+  validateReceiptImage,
+} from '../services/receipt-file-validation.service.js';
 import {
   recognizeReceipt,
   ReceiptOcrTimeoutError,
@@ -116,6 +119,18 @@ test('receipt image validation rejects oversized, renamed, and corrupted images'
   await assert.rejects(validateReceiptImage(imageFile('receipt.gif', 'image/gif', png)));
   await assert.rejects(validateReceiptImage(renamed), /content/i);
   await assert.rejects(validateReceiptImage(corrupted), /valid, readable/i);
+});
+
+test('profile picture validation accepts valid images and rejects unsupported files', async () => {
+  const png = await sharp({
+    create: { width: 10, height: 10, channels: 3, background: '#ffffff' },
+  }).png().toBuffer();
+
+  assert.equal(await validateProfileImage(imageFile('avatar.png', 'image/png', png)), 'png');
+  await assert.rejects(
+    validateProfileImage(imageFile('avatar.gif', 'image/gif', png)),
+    /JPG, JPEG, and PNG/
+  );
 });
 
 test('receipt OCR returns recognized text and confidence', async () => {

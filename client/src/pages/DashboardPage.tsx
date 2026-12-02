@@ -294,7 +294,7 @@ export const DashboardPage: React.FC = () => {
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <WelcomeCard name={user?.name || 'there'} />
+        <WelcomeCard name={user?.name || 'there'} avatarUrl={user?.avatarUrl} />
 
         <SpendingTrendChart
           incomes={incomes}

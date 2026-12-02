@@ -4,13 +4,14 @@ import { Search, Bell, X, CheckCircle2, AlertTriangle, LogOut, Settings, Info, T
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { useToast } from '../common/Toast';
+import { ProfileAvatar } from '../common/ProfileAvatar';
 
 interface TopbarProps {
   onSearch?: (term: string) => void;
   user?: {
     name: string;
     role: string;
-    avatarUrl?: string;
+    avatarUrl?: string | null;
   };
 }
 
@@ -24,11 +25,7 @@ const budgetNotificationStyles: Record<string, { title: string; background: stri
 
 export const Topbar: React.FC<TopbarProps> = ({
   onSearch,
-  user = {
-    name: 'Jonathan',
-    role: 'admin',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-  },
+  user = { name: 'User', role: 'user' },
 }) => {
   const navigate = useNavigate();
   const { logout } = useAuth();
@@ -225,15 +222,11 @@ export const Topbar: React.FC<TopbarProps> = ({
             aria-expanded={showProfileMenu}
             className="flex items-center gap-3 pl-2 pr-1 py-1 rounded-full bg-white/80 backdrop-blur-sm shadow-comet hover:bg-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <div className="w-9 h-9 rounded-full overflow-hidden bg-purple-100 border border-purple-200 flex-shrink-0">
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center font-bold text-primary text-xs">
-                  {user.name.charAt(0)}
-                </div>
-              )}
-            </div>
+            <ProfileAvatar
+              name={user.name}
+              avatarUrl={user.avatarUrl}
+              className="h-9 w-9 flex-shrink-0 border border-purple-200 text-xs"
+            />
             <div className="pr-3 hidden sm:flex flex-col text-left">
               <span className="text-xs font-bold text-navy leading-tight">{user.name}</span>
               <span className="text-[10px] font-semibold text-navy-muted uppercase tracking-wider leading-tight">
