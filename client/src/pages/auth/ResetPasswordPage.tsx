@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../../components/common/Toast';
+import { PasswordInput } from '../../components/common/PasswordInput';
 import { Rocket, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { authApi } from '../../services/apiService';
 
@@ -65,13 +66,12 @@ export const ResetPasswordPage: React.FC = () => {
               <Lock className="w-3.5 h-3.5 text-navy-muted" />
               New Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full px-4 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
+              className="w-full pl-4 pr-11 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -80,13 +80,12 @@ export const ResetPasswordPage: React.FC = () => {
               <Lock className="w-3.5 h-3.5 text-navy-muted" />
               Confirm Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter password"
-              className="w-full px-4 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
+              className="w-full pl-4 pr-11 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
             />
           </div>
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useToast } from '../../components/common/Toast';
+import { PasswordInput } from '../../components/common/PasswordInput';
 import { Rocket, Lock, Mail, User, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { authApi } from '../../services/apiService';
 
@@ -97,13 +98,12 @@ export const RegisterPage: React.FC = () => {
               <Lock className="w-3.5 h-3.5 text-navy-muted" />
               Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full px-4 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
+              className="w-full pl-4 pr-11 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
             />
 
             {/* Password Requirement Checklist (FR-01) */}

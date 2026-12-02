@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppShell } from '../components/layout/AppShell';
 import { Modal } from '../components/common/Modal';
+import { PasswordInput } from '../components/common/PasswordInput';
 import { useToast } from '../components/common/Toast';
 import {
   User,
@@ -238,35 +239,32 @@ export const SettingsPage: React.FC = () => {
             <form onSubmit={handleUpdatePassword} className="flex flex-col gap-3">
               <div>
                 <label className="block text-xs font-bold text-navy mb-1">Current Password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-[#F8F9FE] text-xs text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
+                  className="w-full pl-4 pr-11 py-2 bg-[#F8F9FE] text-xs text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-navy mb-1">New Password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Min 8 chars, 1 letter & 1 number"
-                  className="w-full px-4 py-2 bg-[#F8F9FE] text-xs text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
+                  className="w-full pl-4 pr-11 py-2 bg-[#F8F9FE] text-xs text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-navy mb-1">Confirm New Password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-2 bg-[#F8F9FE] text-xs text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
+                  className="w-full pl-4 pr-11 py-2 bg-[#F8F9FE] text-xs text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
                 />
               </div>
 
