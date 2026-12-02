@@ -17,6 +17,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
@@ -31,15 +33,27 @@ if (!parsedEnv.success) {
   throw new Error(`Invalid backend environment: ${parsedEnv.error.message}`);
 }
 
-const mailFields = [
+const resendFields = [
+  parsedEnv.data.RESEND_API_KEY,
+  parsedEnv.data.EMAIL_FROM,
+];
+const resendConfiguredCount = resendFields.filter(Boolean).length;
+const resendConfigured = resendConfiguredCount === resendFields.length;
+
+const smtpFields = [
   parsedEnv.data.SMTP_HOST,
   parsedEnv.data.SMTP_USER,
   parsedEnv.data.SMTP_PASS,
   parsedEnv.data.SMTP_FROM,
 ];
-const mailConfiguredCount = mailFields.filter((value) => Boolean(value)).length;
+const smtpConfiguredCount = smtpFields.filter(Boolean).length;
+const smtpConfigured = smtpConfiguredCount === smtpFields.length;
 
-if (mailConfiguredCount !== 0 && mailConfiguredCount !== mailFields.length) {
+if (resendConfiguredCount !== 0 && !resendConfigured) {
+  throw new Error('RESEND_API_KEY and EMAIL_FROM must be configured together.');
+}
+
+if (!resendConfigured && smtpConfiguredCount !== 0 && !smtpConfigured) {
   throw new Error('SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM must all be configured together.');
 }
 
@@ -55,13 +69,13 @@ if (cloudinaryConfiguredCount !== 0 && cloudinaryConfiguredCount !== cloudinaryF
   );
 }
 
-if (parsedEnv.data.NODE_ENV === 'production' && (mailConfiguredCount !== mailFields.length ||
+if (parsedEnv.data.NODE_ENV === 'production' && ((!resendConfigured && !smtpConfigured) ||
     cloudinaryConfiguredCount !== cloudinaryFields.length ||
     parsedEnv.data.JWT_SECRET === 'expenseai-development-access-secret-change-me' ||
     parsedEnv.data.JWT_REFRESH_SECRET === 'expenseai-development-refresh-secret-change-me' ||
     parsedEnv.data.JWT_SECRET === parsedEnv.data.JWT_REFRESH_SECRET)) {
   throw new Error(
-    'Production requires SMTP and Cloudinary configuration and two distinct non-default JWT secrets.'
+    'Production requires Resend or SMTP email configuration, Cloudinary configuration, and two distinct non-default JWT secrets.'
   );
 }
 
