@@ -24,24 +24,24 @@ export const LandingPage: React.FC = () => {
       </div>
 
       {/* Top Header Navbar */}
-      <header className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between relative z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-white shadow-comet flex items-center justify-center text-primary">
-            <Rocket className="w-6 h-6 stroke-[2.2]" />
+      <header className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between relative z-10">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white shadow-comet flex items-center justify-center text-primary shrink-0">
+            <Rocket className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
           </div>
-          <span className="text-xl font-black text-navy tracking-tight">ExpenseAI</span>
+          <span className="text-base sm:text-xl font-black text-navy tracking-tight whitespace-nowrap">ExpenseAI</span>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1 sm:gap-4 shrink-0">
           <button
             onClick={() => navigate('/login')}
-            className="px-5 py-2 text-xs font-bold text-navy hover:text-primary transition-colors"
+            className="px-2 sm:px-5 py-2 text-xs font-bold text-navy hover:text-primary transition-colors whitespace-nowrap"
           >
             Log In
           </button>
           <button
             onClick={() => navigate('/register')}
-            className="px-6 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-full shadow-comet-glow transition-all"
+            className="px-3 sm:px-6 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-full shadow-comet-glow transition-all whitespace-nowrap"
           >
             Get Started Free
           </button>
