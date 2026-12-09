@@ -42,7 +42,7 @@ Suspension revokes every active refresh token. Reactivation changes account stat
 
 Administrators cannot delete themselves or the last active administrator. Account deletion reuses the receipt storage cleanup queue and is otherwise handled with database cascading and a serializable transaction.
 
-Default categories support archive/deactivation. Deletion is physical only when no expense or budget references the category; otherwise the category is deactivated and historical records remain valid.
+Default categories support archive/deactivation. Deletion is physical only when no expense or budget references the category; otherwise the category is deactivated and historical records remain valid. The `20261209150000_seed_default_expense_categories` migration installs the standard expense categories for all users.
 
 ## Audit events
 
