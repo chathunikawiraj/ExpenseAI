@@ -170,8 +170,8 @@ export const DashboardPage: React.FC = () => {
           <span>My Dashboard</span>
           <span className="text-2xl">🚀</span>
         </h1>
-        <label className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 text-xs font-semibold text-navy shadow-comet">
-          Month
+        <label className="flex w-full sm:w-auto items-center gap-3 rounded-2xl bg-white px-4 py-2.5 text-xs font-semibold text-navy shadow-comet">
+          <span className="shrink-0">Month</span>
           <input
             type="month"
             aria-label="Select dashboard month"
@@ -179,7 +179,7 @@ export const DashboardPage: React.FC = () => {
             onChange={(event) => {
               if (event.target.value) setSelectedMonth(event.target.value);
             }}
-            className="min-w-0 rounded-lg border border-gray-200 bg-transparent px-2 py-1 text-navy"
+            className="w-full min-w-0 flex-1 sm:w-52 sm:flex-none rounded-lg border border-gray-200 bg-transparent px-3 py-2 text-sm sm:text-xs text-navy"
           />
         </label>
       </div>
