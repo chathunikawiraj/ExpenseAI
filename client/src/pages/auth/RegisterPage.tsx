@@ -4,6 +4,7 @@ import { useToast } from '../../components/common/Toast';
 import { PasswordInput } from '../../components/common/PasswordInput';
 import { Rocket, Lock, Mail, User, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { authApi } from '../../services/apiService';
+import { REGISTRATION_CURRENCY_OPTIONS } from '../../utils/formatCurrency';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -127,10 +128,9 @@ export const RegisterPage: React.FC = () => {
               onChange={(e) => setCurrency(e.target.value)}
               className="w-full px-3 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
             >
-              <option value="USD">USD ($)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-              <option value="CAD">CAD ($)</option>
+              {REGISTRATION_CURRENCY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
             </select>
           </div>
 

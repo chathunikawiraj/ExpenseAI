@@ -21,6 +21,7 @@ import { authApi } from '../services/apiService';
 import { getAccessToken } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { CURRENCY_OPTIONS } from '../utils/formatCurrency';
 
 export const SettingsPage: React.FC = () => {
   const { showToast } = useToast();
@@ -272,7 +273,7 @@ export const SettingsPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-navy mb-1">Monthly Income ($)</label>
+                <label className="block text-xs font-bold text-navy mb-1">Monthly Income ({currency})</label>
                 <input
                   type="number"
                   step="0.01"
@@ -290,11 +291,9 @@ export const SettingsPage: React.FC = () => {
                   onChange={(e) => setCurrency(e.target.value)}
                   className="w-full px-3 py-2.5 bg-[#F8F9FE] text-xs font-medium text-navy rounded-2xl border border-gray-200 focus:outline-none focus:border-primary"
                 >
-                  <option value="USD">USD ($)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="GBP">GBP (£)</option>
-                  <option value="CAD">CAD ($)</option>
-                  <option value="AUD">AUD ($)</option>
+                  {CURRENCY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                  ))}
                 </select>
               </div>
             </div>
