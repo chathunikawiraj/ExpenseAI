@@ -244,6 +244,7 @@ Production deployment is not complete.
   - Start Command: `npm start`
   - Provision environment variables (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `FRONTEND_URL`, and any enabled external integrations).
   - For verification and password-reset emails, configure `RESEND_API_KEY` and `EMAIL_FROM` using a verified Resend sender. Resend sends over HTTPS; its test sender can only deliver to the Resend account owner, so verify a domain to email other users. Resend takes priority when both it and SMTP are configured; complete SMTP settings remain available as a fallback.
+  - For a personal, no-domain setup, you can send through Gmail using Google Apps Script over HTTPS. Copy `backend/scripts/google-apps-script-mailer.gs` into a Google Apps Script project, set the `EXPENSEAI_MAILER_SECRET` script property, deploy it as a web app that executes as your account and allows access to anyone, then configure `GOOGLE_APPS_SCRIPT_URL` and `GOOGLE_APPS_SCRIPT_SECRET` on the backend. Use a long random secret, keep it private, and expect Google's daily sending quotas. When configured, this provider takes precedence over Resend and SMTP.
   - Profile pictures are stored in Cloudinary. The backend migration adds nullable avatar fields to users and must be applied before using the profile-picture endpoints.
 - **Database (Neon PostgreSQL)**:
   - Provision a serverless PostgreSQL instance on Neon.tech and paste the connection string into `DATABASE_URL`. Run `npm run prisma:generate && npm run prisma:migrate`.

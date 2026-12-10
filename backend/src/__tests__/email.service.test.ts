@@ -119,3 +119,43 @@ test('falls back to SMTP when Resend delivery fails', async () => {
     env.SMTP_FROM = previousSmtpFrom;
   }
 });
+
+test('sends email through the configured Google Apps Script endpoint', async () => {
+  const previousFetch = globalThis.fetch;
+  const previousNodeEnv = env.NODE_ENV;
+  const previousAppsScriptUrl = env.GOOGLE_APPS_SCRIPT_URL;
+  const previousAppsScriptSecret = env.GOOGLE_APPS_SCRIPT_SECRET;
+  let requestUrl = '';
+  let requestInit: RequestInit | undefined;
+
+  env.NODE_ENV = 'production';
+  env.GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/test-deployment/exec';
+  env.GOOGLE_APPS_SCRIPT_SECRET = 'a'.repeat(64);
+  globalThis.fetch = async (input, init) => {
+    requestUrl = String(input);
+    requestInit = init;
+    return new Response(JSON.stringify({ success: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  try {
+    await sendVerificationEmail('user@example.com', 'https://example.com/verify?token=sample');
+
+    assert.equal(requestUrl, env.GOOGLE_APPS_SCRIPT_URL);
+    assert.equal(requestInit?.method, 'POST');
+    assert.deepEqual(JSON.parse(String(requestInit?.body)), {
+      secret: 'a'.repeat(64),
+      to: 'user@example.com',
+      subject: 'Verify your ExpenseAI email',
+      text: 'Verify your email address to activate your account.\n\nhttps://example.com/verify?token=sample',
+      html: '<p>Verify your email address to activate your account.</p><p><a href="https://example.com/verify?token=sample">https://example.com/verify?token=sample</a></p>',
+    });
+  } finally {
+    globalThis.fetch = previousFetch;
+    env.NODE_ENV = previousNodeEnv;
+    env.GOOGLE_APPS_SCRIPT_URL = previousAppsScriptUrl;
+    env.GOOGLE_APPS_SCRIPT_SECRET = previousAppsScriptSecret;
+  }
+});

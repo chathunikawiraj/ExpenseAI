@@ -19,6 +19,14 @@ const envSchema = z.object({
   SMTP_FROM: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
+  GOOGLE_APPS_SCRIPT_URL: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().url().optional(),
+  ),
+  GOOGLE_APPS_SCRIPT_SECRET: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().min(32).optional(),
+  ),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
@@ -49,12 +57,23 @@ const smtpFields = [
 const smtpConfiguredCount = smtpFields.filter(Boolean).length;
 const smtpConfigured = smtpConfiguredCount === smtpFields.length;
 
+const googleAppsScriptFields = [
+  parsedEnv.data.GOOGLE_APPS_SCRIPT_URL,
+  parsedEnv.data.GOOGLE_APPS_SCRIPT_SECRET,
+];
+const googleAppsScriptConfiguredCount = googleAppsScriptFields.filter(Boolean).length;
+const googleAppsScriptConfigured = googleAppsScriptConfiguredCount === googleAppsScriptFields.length;
+
 if (resendConfiguredCount !== 0 && !resendConfigured) {
   throw new Error('RESEND_API_KEY and EMAIL_FROM must be configured together.');
 }
 
-if (!resendConfigured && smtpConfiguredCount !== 0 && !smtpConfigured) {
+if (smtpConfiguredCount !== 0 && !smtpConfigured) {
   throw new Error('SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM must all be configured together.');
+}
+
+if (googleAppsScriptConfiguredCount !== 0 && !googleAppsScriptConfigured) {
+  throw new Error('GOOGLE_APPS_SCRIPT_URL and GOOGLE_APPS_SCRIPT_SECRET must be configured together.');
 }
 
 const cloudinaryFields = [
@@ -69,7 +88,7 @@ if (cloudinaryConfiguredCount !== 0 && cloudinaryConfiguredCount !== cloudinaryF
   );
 }
 
-if (parsedEnv.data.NODE_ENV === 'production' && ((!resendConfigured && !smtpConfigured) ||
+if (parsedEnv.data.NODE_ENV === 'production' && ((!resendConfigured && !smtpConfigured && !googleAppsScriptConfigured) ||
     cloudinaryConfiguredCount !== cloudinaryFields.length ||
     parsedEnv.data.JWT_SECRET === 'expenseai-development-access-secret-change-me' ||
     parsedEnv.data.JWT_REFRESH_SECRET === 'expenseai-development-refresh-secret-change-me' ||
