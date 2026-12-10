@@ -32,11 +32,13 @@ const clearRefreshCookie = (res: Parameters<RequestHandler>[1]): void => {
 };
 
 export const register: RequestHandler = async (req, res) => {
-  const user = await registerUser(req.body);
-  res.status(201).json({
-    message: 'Account created. Check your email to verify your address before signing in.',
+  const result = await registerUser(req.body);
+  res.status(result.existingAccount ? 200 : 201).json({
+    message: result.existingAccount
+      ? 'An unverified account already exists. A new verification email has been sent.'
+      : 'Account created. Check your email to verify your address before signing in.',
     requiresEmailVerification: true,
-    user,
+    user: result.user,
   });
 };
 

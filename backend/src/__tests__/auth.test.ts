@@ -59,12 +59,14 @@ test('registration, email verification, login, refresh, reset, and authorization
     assert.equal(registrationData.accessToken, undefined);
     assert.equal(links.length, 1);
 
-    const duplicateRegistration = await fetch(`${baseUrl}/register`, {
+    const retriedRegistration = await fetch(`${baseUrl}/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'Test User', email: email.toUpperCase(), password: userPassword }),
     });
-    assert.equal(duplicateRegistration.status, 409);
+    assert.equal(retriedRegistration.status, 200);
+    assert.match((await retriedRegistration.json() as { message: string }).message, /new verification email has been sent/i);
+    assert.equal(links.length, 2);
 
     const unverifiedLogin = await fetch(`${baseUrl}/login`, {
       method: 'POST',
@@ -73,7 +75,7 @@ test('registration, email verification, login, refresh, reset, and authorization
     });
     assert.equal(unverifiedLogin.status, 403);
 
-    const verificationToken = new URL(links[0]).searchParams.get('token');
+    const verificationToken = new URL(links[1]).searchParams.get('token');
     assert.ok(verificationToken);
     const verification = await fetch(`${baseUrl}/verify-email`, {
       method: 'POST',
@@ -87,6 +89,13 @@ test('registration, email verification, login, refresh, reset, and authorization
       body: JSON.stringify({ token: verificationToken }),
     });
     assert.equal(replayVerification.status, 400);
+
+    const duplicateVerifiedRegistration = await fetch(`${baseUrl}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Test User', email: email.toUpperCase(), password: userPassword }),
+    });
+    assert.equal(duplicateVerifiedRegistration.status, 409);
 
     const login = await fetch(`${baseUrl}/login`, {
       method: 'POST',

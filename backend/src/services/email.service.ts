@@ -27,23 +27,9 @@ const sendWithResend = async (to: string, subject: string, message: string, url:
   }
 };
 
-const sendEmail = async (to: string, subject: string, message: string, url: string): Promise<void> => {
-  if (env.NODE_ENV === 'test') {
-    console.info(`[ExpenseAI Email - test] ${subject} for ${to}: ${url}`);
-    return;
-  }
-
-  if (env.RESEND_API_KEY) {
-    await sendWithResend(to, subject, message, url);
-    return;
-  }
-
-  if (!env.SMTP_HOST) {
-    if (env.NODE_ENV === 'production') {
-      throw new Error('Email delivery is not configured.');
-    }
-    console.info(`[ExpenseAI Email - development only] ${subject} for ${to}: ${url}`);
-    return;
+const sendWithSmtp = async (to: string, subject: string, message: string, url: string): Promise<void> => {
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS || !env.SMTP_FROM) {
+    throw new Error('SMTP email delivery requires SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM.');
   }
 
   const transporter = nodemailer.createTransport({
@@ -60,6 +46,42 @@ const sendEmail = async (to: string, subject: string, message: string, url: stri
     text: `${message}\n\n${url}`,
     html: `<p>${message}</p><p><a href="${url}">${url}</a></p>`,
   });
+};
+
+const sendEmail = async (to: string, subject: string, message: string, url: string): Promise<void> => {
+  if (env.NODE_ENV === 'test') {
+    console.info(`[ExpenseAI Email - test] ${subject} for ${to}: ${url}`);
+    return;
+  }
+
+  if (env.RESEND_API_KEY) {
+    try {
+      await sendWithResend(to, subject, message, url);
+    } catch (resendError) {
+      if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS || !env.SMTP_FROM) {
+        throw resendError;
+      }
+
+      console.warn('[ExpenseAI Email] Resend delivery failed; trying the configured SMTP fallback.', resendError);
+      try {
+        await sendWithSmtp(to, subject, message, url);
+      } catch (smtpError) {
+        console.error('[ExpenseAI Email] SMTP fallback also failed:', smtpError);
+        throw new Error('Email delivery failed through both Resend and SMTP.');
+      }
+    }
+    return;
+  }
+
+  if (!env.SMTP_HOST) {
+    if (env.NODE_ENV === 'production') {
+      throw new Error('Email delivery is not configured.');
+    }
+    console.info(`[ExpenseAI Email - development only] ${subject} for ${to}: ${url}`);
+    return;
+  }
+
+  await sendWithSmtp(to, subject, message, url);
 };
 
 export const sendVerificationEmail = (to: string, url: string): Promise<void> =>

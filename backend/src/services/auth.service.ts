@@ -62,6 +62,19 @@ const createVerificationUrl = (token: string): string =>
 const createPasswordResetUrl = (token: string): string =>
   `${env.FRONTEND_URL.replace(/\/$/, '')}/reset-password?token=${token}`;
 
+const deliverVerificationEmail = async (email: string, token: string): Promise<void> => {
+  try {
+    await sendVerificationEmail(email, createVerificationUrl(token));
+  } catch (error) {
+    console.error('[ExpenseAI Auth] Verification email delivery failed:', error);
+    throw new AuthError(
+      'Your account exists, but we could not send the verification email. Please try resending it later.',
+      503,
+      'VERIFICATION_EMAIL_DELIVERY_FAILED',
+    );
+  }
+};
+
 const isUniqueConstraintError = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 
@@ -80,7 +93,7 @@ const createSession = async (user: User) => {
   return { accessToken: signAccessToken(payload), refreshToken, user: toPublicUser(user) };
 };
 
-export async function registerUser(input: RegisterInput): Promise<PublicUser> {
+export async function registerUser(input: RegisterInput): Promise<{ user: PublicUser; existingAccount: boolean }> {
   const verificationToken = createOpaqueToken();
   let user: User;
   try {
@@ -97,14 +110,21 @@ export async function registerUser(input: RegisterInput): Promise<PublicUser> {
       },
     });
   } catch (error) {
-    if (isUniqueConstraintError(error)) {
+    if (!isUniqueConstraintError(error)) {
+      throw error;
+    }
+
+    const existingUser = await prisma.user.findUnique({ where: { email: input.email } });
+    if (!existingUser || existingUser.isVerified || existingUser.status !== 'ACTIVE') {
       throw new AuthError('An account with this email already exists.', 409, 'EMAIL_ALREADY_EXISTS');
     }
-    throw error;
+
+    await resendVerificationEmail(existingUser.email);
+    return { user: toPublicUser(existingUser), existingAccount: true };
   }
 
-  await sendVerificationEmail(user.email, createVerificationUrl(verificationToken));
-  return toPublicUser(user);
+  await deliverVerificationEmail(user.email, verificationToken);
+  return { user: toPublicUser(user), existingAccount: false };
 }
 
 export async function verifyEmail(token: string): Promise<void> {
@@ -138,7 +158,7 @@ export async function resendVerificationEmail(email: string): Promise<void> {
       verificationExpiresAt: new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS),
     },
   });
-  await sendVerificationEmail(user.email, createVerificationUrl(token));
+  await deliverVerificationEmail(user.email, token);
 }
 
 export async function loginUser(email: string, password: string) {
